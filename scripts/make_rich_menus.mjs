@@ -47,7 +47,7 @@ function Generate-RichMenu {
 
     # Fonts
     $fontFamily = "Microsoft JhengHei"
-    $fontTitle = [System.Drawing.Font]::new($fontFamily, 52, [System.Drawing.FontStyle]::Bold)
+    $fontTitle = [System.Drawing.Font]::new($fontFamily, 50, [System.Drawing.FontStyle]::Bold)
     $fontDesc = [System.Drawing.Font]::new($fontFamily, 28, [System.Drawing.FontStyle]::Regular)
     $fontTag = [System.Drawing.Font]::new($fontFamily, 22, [System.Drawing.FontStyle]::Bold)
 
@@ -130,8 +130,19 @@ function Generate-RichMenu {
     Write-Output "Successfully generated: $Path"
 }
 
-# 1. 產生租客版 6 宮格
-$tenantItems = @(
+# 1. 產生標準租客版 6 宮格 (純租客身分：第 6 格為「📝 申請成為房東」)
+$tenantStandardItems = @(
+    @{ Title = "📋 我的租約"; Desc1 = "租期起訖與地址標的"; Desc2 = "出租甲方與承租人" },
+    @{ Title = "⏳ 待繳帳單"; Desc1 = "當期租金與管理費"; Desc2 = "末五碼或現金回報" },
+    @{ Title = "💰 已繳紀錄"; Desc1 = "歷史繳款對帳紀錄"; Desc2 = "即時開立電子收據" },
+    @{ Title = "🏦 匯款帳號"; Desc1 = "約定收款銀行帳號"; Desc2 = "一鍵複製銀行代碼" },
+    @{ Title = "🌐 租客專區"; Desc1 = "開啟個人網頁中心"; Desc2 = "即時查看更多詳情" },
+    @{ Title = "📝 申請成為房東"; Desc1 = "開通物業管理權限"; Desc2 = "線上填表一鍵送審" }
+)
+Generate-RichMenu -Path "public/richmenu_tenant_standard.png" -Theme "tenant" -Items $tenantStandardItems
+
+# 2. 產生雙身分租客版 6 宮格 (具房東身分者：第 6 格為「🔄 切換為房東」)
+$tenantDualItems = @(
     @{ Title = "📋 我的租約"; Desc1 = "租期起訖與地址標的"; Desc2 = "出租甲方與承租人" },
     @{ Title = "⏳ 待繳帳單"; Desc1 = "當期租金與管理費"; Desc2 = "末五碼或現金回報" },
     @{ Title = "💰 已繳紀錄"; Desc1 = "歷史繳款對帳紀錄"; Desc2 = "即時開立電子收據" },
@@ -139,9 +150,9 @@ $tenantItems = @(
     @{ Title = "🌐 租客專區"; Desc1 = "開啟個人網頁中心"; Desc2 = "即時查看更多詳情" },
     @{ Title = "🔄 切換為房東"; Desc1 = "一鍵切換管理模式"; Desc2 = "享有房東管理權限" }
 )
-Generate-RichMenu -Path "public/richmenu_tenant.png" -Theme "tenant" -Items $tenantItems
+Generate-RichMenu -Path "public/richmenu_tenant.png" -Theme "tenant" -Items $tenantDualItems
 
-# 2. 產生房東版 6 宮格
+# 3. 產生房東版 6 宮格 (第 6 格為「🔄 切換為租客」)
 $landlordItems = @(
     @{ Title = "📊 經營概況"; Desc1 = "房源總數與出租率"; Desc2 = "本月應收與已收金額" },
     @{ Title = "⏳ 待核帳單"; Desc1 = "租客繳款待審核"; Desc2 = "一鍵確認入帳收據" },
@@ -161,7 +172,9 @@ console.log('Running PowerShell drawing script with UTF-8 BOM...');
 const res = execSync('powershell -ExecutionPolicy Bypass -File scripts/draw_rich_menus_bom.ps1', { encoding: 'utf8' });
 console.log(res);
 
+const sStat = fs.statSync('public/richmenu_tenant_standard.png');
 const tStat = fs.statSync('public/richmenu_tenant.png');
 const lStat = fs.statSync('public/richmenu_landlord.png');
-console.log(`Tenant Menu size: ${(tStat.size / 1024).toFixed(1)} KB`);
+console.log(`Standard Tenant Menu size: ${(sStat.size / 1024).toFixed(1)} KB`);
+console.log(`Dual Tenant Menu size: ${(tStat.size / 1024).toFixed(1)} KB`);
 console.log(`Landlord Menu size: ${(lStat.size / 1024).toFixed(1)} KB`);
