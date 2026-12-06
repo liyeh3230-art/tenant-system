@@ -1131,16 +1131,21 @@ serve(async (req: Request) => {
     });
   }
 
-  // 2. Signature verification
-  if (LINE_CHANNEL_SECRET) {
-    const isValid = await verifyLineSignature(rawBody, signature, LINE_CHANNEL_SECRET);
-    if (!isValid) {
-      console.warn("Signature verification failed. Please verify LINE_CHANNEL_SECRET in Supabase Secrets.");
-      return new Response(JSON.stringify({ error: "Invalid signature (Unauthorized)" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
+  // 2. Signature verification (fail-closed: never process events if LINE_CHANNEL_SECRET is missing)
+  if (!LINE_CHANNEL_SECRET) {
+    console.error("Missing LINE_CHANNEL_SECRET in Supabase Secrets. Rejecting webhook request.");
+    return new Response(JSON.stringify({ error: "Server configuration error" }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+  const isValid = await verifyLineSignature(rawBody, signature, LINE_CHANNEL_SECRET);
+  if (!isValid) {
+    console.warn("Signature verification failed. Please verify LINE_CHANNEL_SECRET in Supabase Secrets.");
+    return new Response(JSON.stringify({ error: "Invalid signature (Unauthorized)" }), {
+      status: 401,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);

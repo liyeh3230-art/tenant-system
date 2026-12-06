@@ -5,9 +5,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.8";
 
-const LINE_CHANNEL_ACCESS_TOKEN =
-  Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") ||
-  "REDACTED_LINE_ACCESS_TOKEN";
+const LINE_CHANNEL_ACCESS_TOKEN = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "https://hpphlfmtyxrulirpyejp.supabase.co";
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -482,6 +480,10 @@ function buildNewBillFlex(params: {
 // LINE Messaging API Push sender
 // -----------------------------------------------------------------------------
 async function pushLineMessage(lineUserId: string, messages: any[]): Promise<{ ok: boolean; status: number; body: string }> {
+  if (!LINE_CHANNEL_ACCESS_TOKEN) {
+    console.error("Missing LINE_CHANNEL_ACCESS_TOKEN in Supabase Secrets.");
+    return { ok: false, status: 500, body: "Missing LINE_CHANNEL_ACCESS_TOKEN" };
+  }
   const res = await fetch("https://api.line.me/v2/bot/message/push", {
     method: "POST",
     headers: {

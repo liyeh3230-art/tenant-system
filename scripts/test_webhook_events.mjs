@@ -1,7 +1,11 @@
 import crypto from 'crypto';
 
 const WEBHOOK_URL = 'https://hpphlfmtyxrulirpyejp.supabase.co/functions/v1/line-webhook';
-const LINE_CHANNEL_SECRET = "REDACTED_LINE_CHANNEL_SECRET";
+const LINE_CHANNEL_SECRET = process.env.LINE_CHANNEL_SECRET;
+if (!LINE_CHANNEL_SECRET) {
+  console.error("Error: Missing LINE_CHANNEL_SECRET environment variable.");
+  process.exit(1);
+}
 const TEST_USER_ID = "U604565299ab45b4cb7bcb2e1f2472358"; // 徐立業
 
 function signBody(body) {

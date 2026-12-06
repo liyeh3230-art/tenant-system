@@ -1,7 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 
-const LINE_CHANNEL_ACCESS_TOKEN = process.env.LINE_CHANNEL_ACCESS_TOKEN || "REDACTED_LINE_ACCESS_TOKEN";
+const LINE_CHANNEL_ACCESS_TOKEN = process.env.LINE_CHANNEL_ACCESS_TOKEN;
+if (!LINE_CHANNEL_ACCESS_TOKEN) {
+  console.error("Error: Missing LINE_CHANNEL_ACCESS_TOKEN environment variable.");
+  process.exit(1);
+}
 
 // 6 grids coordinates (2500 x 1686)
 const bounds = [

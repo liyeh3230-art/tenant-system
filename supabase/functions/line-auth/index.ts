@@ -5,7 +5,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.8";
 
 const LINE_CHANNEL_ID = Deno.env.get("LINE_LOGIN_CHANNEL_ID") || Deno.env.get("LINE_CHANNEL_ID") || "2011231660";
-const LINE_CHANNEL_SECRET = Deno.env.get("LINE_LOGIN_CHANNEL_SECRET") || "REDACTED_LINE_LOGIN_SECRET";
+const LINE_CHANNEL_SECRET = Deno.env.get("LINE_LOGIN_CHANNEL_SECRET") || "";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "https://hpphlfmtyxrulirpyejp.supabase.co";
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
@@ -33,6 +33,14 @@ serve(async (req: Request) => {
     if (!code || !redirectUri) {
       return new Response(JSON.stringify({ error: "Missing code or redirectUri" }), {
         status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!LINE_CHANNEL_SECRET) {
+      console.error("Missing LINE_LOGIN_CHANNEL_SECRET in Supabase Secrets.");
+      return new Response(JSON.stringify({ error: "Server authentication configuration error" }), {
+        status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
